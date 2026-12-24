@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Activity, Boxes, CircleHelp, Clock3, Command, LayoutDashboard, Menu, RefreshCw, Settings2, ShieldCheck, Users, X } from "lucide-react";
 
+const API_URL = (process.env.NEXT_PUBLIC_ZYPHOR_API_URL || "").replace(/\/+$/, "");
+
 type Mode = { id: string; name?: string; title?: string; description?: string; enabled?: boolean; createdAt?: string };
 type RequestItem = { id: string; status: string; mode?: string; modeName?: string; playerName?: string; createdAt?: string; externalRoomId?: string };
 
@@ -30,21 +32,18 @@ export default function Home() {
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [apiError, setApiError] = useState("");
   const [lastUpdate, setLastUpdate] = useState("");
+  const [secretOpen, setSecretOpen] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setApiError("");
     try {
-      const [modeResponse, requestResponse] = await Promise.all([
-        fetch("/api/backend/v1/modes?limit=100", { cache: "no-store" }),
-        fetch("/api/backend/v1/room-requests?limit=100", { cache: "no-store" })
-      ]);
-      const modeData = await modeResponse.json();
-      const requestData = await requestResponse.json();
-      if (!modeResponse.ok) throw new Error(modeData.error || "Falha ao carregar modos.");
-      if (!requestResponse.ok) throw new Error(requestData.error || "Falha ao carregar solicitações.");
-      setModes(Array.isArray(modeData.modes) ? modeData.modes : []);
-      setRequests(Array.isArray(requestData.roomRequests) ? requestData.roomRequests : []);
+      if (!API_URL) throw new Error("Configure NEXT_PUBLIC_ZYPHOR_API_URL com a URL pública da API.");
+      const response = await fetch(API_URL + "/public/dashboard", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Falha ao carregar dados.");
+      setModes(Array.isArray(data.modes) ? data.modes : []);
+      setRequests(Array.isArray(data.roomRequests) ? data.roomRequests : []);
       setLastUpdate(new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
     } catch (error) {
       setApiError(error instanceof Error ? error.message : "Erro ao carregar dados.");
@@ -58,6 +57,18 @@ export default function Home() {
   const completed = requests.filter((r) => r.status === "completed").length;
 
   return <main className="min-h-screen">
+    <div className="secret-orbs" aria-hidden="true">
+      <span /><span /><span /><span /><span />
+      <button type="button" aria-label="Acesso reservado" title="" onClick={() => setSecretOpen(true)} />
+    </div>
+    {secretOpen && <div className="fixed inset-0 z-[80] grid place-items-center bg-black/80 p-5 backdrop-blur-sm" onClick={() => setSecretOpen(false)}>
+      <div className="surface w-full max-w-sm rounded-2xl p-6" onClick={(event) => event.stopPropagation()}>
+        <div className="text-xs font-semibold tracking-[.2em] text-cyan">ÁREA RESERVADA</div>
+        <h2 className="mt-2 text-xl font-semibold">Acesso do proprietário</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-400">O ponto secreto está ativo. A ativação segura do proprietário depende da configuração da API hospedada.</p>
+        <button type="button" onClick={() => setSecretOpen(false)} className="mt-5 w-full rounded-xl border border-line px-4 py-3 text-sm text-slate-300">Fechar</button>
+      </div>
+    </div>
     <div className="mx-auto flex min-h-screen max-w-[1600px]">
       {mobileNav && <button aria-label="Fechar menu" onClick={() => setMobileNav(false)} className="fixed inset-0 z-30 bg-black/70 lg:hidden"/>}
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-[#0d1116] p-5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileNav ? "translate-x-0" : "-translate-x-full"}`}>
