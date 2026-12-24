@@ -16,10 +16,7 @@ Dashboard web independente da API ZYPhor Salas.
 Configure no arquivo `.env` local (não envie esse arquivo ao GitHub) ou nas variáveis privadas da hospedagem. Nunca crie variáveis NEXT_PUBLIC para segredos:
 - `ZYPHOR_API_URL`: URL base da API, sem adicionar `/v1` no final.
 - `ZYPHOR_API_KEY`: mesma chave administrativa configurada como `API_KEY` na API (mínimo 32 caracteres).
-- `DASHBOARD_PASSWORD`: senha que será usada para entrar no painel.
-- `DASHBOARD_SESSION_SECRET`: segredo aleatório com pelo menos 32 caracteres para assinar sessões.
-
-O Dashboard usa uma sessão em cookie HttpOnly e faz proxy da API pelo servidor Next.js. A chave administrativa não é enviada ao navegador.
+O Dashboard não possui tela de login e funciona em modo somente leitura. A chave administrativa fica no servidor Next.js e nunca é enviada ao navegador. Como o painel é público, não coloque nele dados privados ou sensíveis.
 
 ## Desenvolvimento
 ```bash
