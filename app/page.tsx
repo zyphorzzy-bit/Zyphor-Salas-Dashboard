@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Activity, Boxes, CircleHelp, Clock3, Command, KeyRound, LayoutDashboard, LogOut, Menu, RefreshCw, Settings2, ShieldCheck, Users, X } from "lucide-react";
+import { Activity, Boxes, CircleHelp, Clock3, Command, LayoutDashboard, Menu, RefreshCw, Settings2, ShieldCheck, Users, X } from "lucide-react";
 
 type Mode = { id: string; name?: string; title?: string; description?: string; enabled?: boolean; createdAt?: string };
 type RequestItem = { id: string; status: string; mode?: string; modeName?: string; playerName?: string; createdAt?: string; externalRoomId?: string };
@@ -23,9 +23,6 @@ function StatCard({ label, value, hint, icon: Icon }: { label: string; value: st
 }
 
 export default function Home() {
-  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
-  const [password, setPassword] = useState("");
-  const [loginError, setLoginError] = useState("");
   const [loading, setLoading] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [section, setSection] = useState("Visão geral");
@@ -42,7 +39,6 @@ export default function Home() {
         fetch("/api/backend/v1/modes?limit=100", { cache: "no-store" }),
         fetch("/api/backend/v1/room-requests?limit=100", { cache: "no-store" })
       ]);
-      if (modeResponse.status === 401 || requestResponse.status === 401) { setAuthenticated(false); return; }
       const modeData = await modeResponse.json();
       const requestData = await requestResponse.json();
       if (!modeResponse.ok) throw new Error(modeData.error || "Falha ao carregar modos.");
@@ -55,43 +51,7 @@ export default function Home() {
     } finally { setLoading(false); }
   }, []);
 
-  useEffect(() => {
-    fetch("/api/session").then((r) => r.json()).then((d) => {
-      setAuthenticated(Boolean(d.authenticated));
-      if (d.authenticated) void loadData();
-    }).catch(() => setAuthenticated(false));
-  }, [loadData]);
-
-  async function login(event: React.FormEvent) {
-    event.preventDefault();
-    setLoginError("");
-    const response = await fetch("/api/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
-    const data = await response.json();
-    if (!response.ok) { setLoginError(data.error || "Não foi possível entrar."); return; }
-    setAuthenticated(true); setPassword(""); void loadData();
-  }
-
-  async function logout() {
-    await fetch("/api/session", { method: "DELETE" });
-    setAuthenticated(false); setModes([]); setRequests([]);
-  }
-
-  if (authenticated === null) return <main className="grid min-h-screen place-items-center text-sm text-slate-500">Carregando ZYPhor Salas…</main>;
-
-  if (!authenticated) return <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
-    <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-cyan/10 blur-[110px]"/>
-    <div className="surface relative w-full max-w-md rounded-3xl p-7 shadow-glow sm:p-9">
-      <div className="mb-8 flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyan text-ink"><Command size={23}/></div><div><div className="font-semibold tracking-wide">ZYPhor <span className="text-cyan">SALAS</span></div><div className="text-xs text-slate-500">PAINEL ADMINISTRATIVO</div></div></div>
-      <h1 className="text-2xl font-semibold">Acesso ao Dashboard</h1><p className="mt-2 text-sm leading-6 text-slate-400">Entre com a senha administrativa para gerenciar sua API.</p>
-      <form onSubmit={login} className="mt-7 space-y-4">
-        <label className="block text-xs font-medium text-slate-400">SENHA DE ACESSO</label>
-        <div className="flex items-center gap-3 rounded-xl border border-line bg-black/20 px-4"><KeyRound size={17} className="text-slate-500"/><input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Sua senha administrativa" className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-slate-600"/></div>
-        {loginError && <p className="text-sm text-red-400">{loginError}</p>}
-        <button className="h-12 w-full rounded-xl bg-cyan font-semibold text-ink transition hover:brightness-110">Entrar no painel</button>
-      </form>
-      <div className="mt-7 flex items-center gap-2 border-t border-line pt-5 text-xs text-slate-500"><ShieldCheck size={15} className="text-cyan"/> Sessão protegida por cookie HttpOnly.</div>
-    </div>
-  </main>;
+  useEffect(() => { void loadData(); }, [loadData]);
 
   const queued = requests.filter((r) => r.status === "queued").length;
   const processing = requests.filter((r) => r.status === "processing").length;
@@ -104,8 +64,7 @@ export default function Home() {
         <div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan text-ink"><Command size={21}/></div><div className="font-semibold tracking-wide">ZYPhor <span className="text-cyan">Salas</span><div className="text-[10px] font-normal tracking-[.2em] text-slate-500">DASHBOARD</div></div></div><button onClick={() => setMobileNav(false)} className="text-slate-500 lg:hidden"><X size={19}/></button></div>
         <div className="mt-10 text-[10px] font-semibold tracking-[.2em] text-slate-600">GERENCIAMENTO</div>
         <nav className="mt-3 space-y-1">{nav.map((item) => <button key={item.label} onClick={() => { setSection(item.label); setMobileNav(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${section === item.label ? "bg-cyan/10 text-cyan" : "text-slate-400 hover:bg-white/[.04] hover:text-white"}`}><item.icon size={17}/>{item.label}{section === item.label && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan"/>}</button>)}</nav>
-        <div className="mt-auto rounded-2xl border border-line bg-white/[.025] p-4"><div className="flex items-center gap-2 text-xs font-medium"><span className="h-2 w-2 rounded-full bg-emerald-400"/>{apiError ? "API sem conexão" : "Painel protegido"}</div><p className="mt-2 text-xs leading-5 text-slate-500">A comunicação com a API acontece pelo servidor.</p></div>
-        <button onClick={logout} className="mt-4 flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400 hover:bg-white/[.04] hover:text-white"><LogOut size={17}/> Sair do painel</button>
+        <div className="mt-auto rounded-2xl border border-line bg-white/[.025] p-4"><div className="flex items-center gap-2 text-xs font-medium"><span className="h-2 w-2 rounded-full bg-emerald-400"/>{apiError ? "API sem conexão" : "Painel conectado"}</div><p className="mt-2 text-xs leading-5 text-slate-500">A comunicação com a API acontece pelo servidor.</p></div>
       </aside>
 
       <section className="min-w-0 flex-1">
