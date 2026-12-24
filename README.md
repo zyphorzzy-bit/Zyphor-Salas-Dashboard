@@ -13,7 +13,7 @@ Dashboard web independente da API ZYPhor Salas.
 - API ZYPhor Salas v1.1.0 em execução
 
 ## Variáveis de ambiente
-Configure na hospedagem (não crie variáveis NEXT_PUBLIC para segredos):
+Configure no arquivo `.env` local (não envie esse arquivo ao GitHub) ou nas variáveis privadas da hospedagem. Nunca crie variáveis NEXT_PUBLIC para segredos:
 - `ZYPHOR_API_URL`: URL base da API, sem adicionar `/v1` no final.
 - `ZYPHOR_API_KEY`: mesma chave administrativa configurada como `API_KEY` na API (mínimo 32 caracteres).
 - `DASHBOARD_PASSWORD`: senha que será usada para entrar no painel.
