@@ -1,34 +1,28 @@
 # ZYPhor Salas Dashboard
 
-Dashboard web independente da API ZYPhor Salas.
+Dashboard estático publicado pelo GitHub Pages e conectado à API própria ZYPhor Salas.
 
-## Stack
-- Next.js 15 + React 19
-- TypeScript
-- Tailwind CSS
-- Lucide React
+## Publicação no GitHub Pages
+1. Em **Settings → Pages**, selecione **GitHub Actions** como fonte.
+2. Em **Settings → Secrets and variables → Actions → Variables**, crie `ZYPHOR_API_URL` com a URL HTTPS pública da API, sem `/v1` no final.
+3. Faça push na branch principal. O workflow compila o Next.js como site estático e publica a pasta `out`.
 
-## Requisitos
-- Node.js 20.9 ou superior
-- API ZYPhor Salas v1.1.0 em execução
+URL esperada do projeto: https://zyphorzzy-bit.github.io/Zyphor-Salas-Dashboard/
 
-## Variáveis de ambiente
-Configure no arquivo `.env` local (não envie esse arquivo ao GitHub) ou nas variáveis privadas da hospedagem. Nunca crie variáveis NEXT_PUBLIC para segredos:
-- `ZYPHOR_API_URL`: URL base da API, sem adicionar `/v1` no final.
-- `ZYPHOR_API_KEY`: mesma chave administrativa configurada como `API_KEY` na API (mínimo 32 caracteres).
-O Dashboard não possui tela de login e funciona em modo somente leitura. A chave administrativa fica no servidor Next.js e nunca é enviada ao navegador. Como o painel é público, não coloque nele dados privados ou sensíveis.
+## API
+A API precisa estar hospedada separadamente e atualizada com a rota pública somente leitura `GET /public/dashboard`. Configure na hospedagem da API `CORS_ORIGIN=https://zyphorzzy-bit.github.io`. A rota pública retorna somente dados resumidos de modos e solicitações; não retorna nomes de jogadores nem notas privadas.
+
+A chave administrativa da API não é colocada no navegador nem no repositório do Dashboard.
 
 ## Desenvolvimento
+Requer Node.js 20.9 ou superior.
 ```bash
-npm install
+npm ci
 npm run dev
-```
-
-## Verificação e produção
-```bash
 npm run lint
 npm run build
-npm start
 ```
 
-A API continua sendo responsável pelos dados persistidos em `data.json`. O Dashboard não cria salas reais dentro do Free Fire; ele administra os registros e estados recebidos da API.
+O botão secreto visual é uma brincadeira de descoberta, não uma barreira de segurança. A autenticação real do proprietário precisa ser implementada na API; não use apenas um botão escondido para proteger operações administrativas.
+
+O Dashboard não cria salas reais dentro do Free Fire. Ele exibe e organiza registros da API.
