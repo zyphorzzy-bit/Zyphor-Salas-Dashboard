@@ -12,10 +12,14 @@ Dashboard web independente da API ZYPhor Salas.
 - Node.js 20.9 ou superior
 - API ZYPhor Salas v1.1.0 em execução
 
-## Configuração
-Crie as variáveis no ambiente de hospedagem:
-- `ZYPhor_API_URL`: URL base da API própria.
-- `ZYPhor_API_KEY`: chave administrativa da API. Nunca use prefixo NEXT_PUBLIC.
+## Variáveis de ambiente
+Configure na hospedagem (não crie variáveis NEXT_PUBLIC para segredos):
+- `ZYPHOR_API_URL`: URL base da API, sem adicionar `/v1` no final.
+- `ZYPHOR_API_KEY`: mesma chave administrativa configurada como `API_KEY` na API (mínimo 32 caracteres).
+- `DASHBOARD_PASSWORD`: senha que será usada para entrar no painel.
+- `DASHBOARD_SESSION_SECRET`: segredo aleatório com pelo menos 32 caracteres para assinar sessões.
+
+O Dashboard usa uma sessão em cookie HttpOnly e faz proxy da API pelo servidor Next.js. A chave administrativa não é enviada ao navegador.
 
 ## Desenvolvimento
 ```bash
@@ -23,10 +27,11 @@ npm install
 npm run dev
 ```
 
-## Build
+## Verificação e produção
 ```bash
+npm run lint
 npm run build
 npm start
 ```
 
-A interface consulta a API pelo servidor Next.js. A chave administrativa não deve ser enviada ao navegador.
+A API continua sendo responsável pelos dados persistidos em `data.json`. O Dashboard não cria salas reais dentro do Free Fire; ele administra os registros e estados recebidos da API.
