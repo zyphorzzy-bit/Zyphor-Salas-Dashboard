@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Activity, ArrowDownRight, ArrowUpRight, Boxes, CircleHelp, Clock3, Command, ExternalLink, KeyRound, LayoutDashboard, LogOut, Menu, RefreshCw, Server, Settings2, ShieldCheck, Users, X } from "lucide-react";
+import { Activity, Boxes, CircleHelp, Clock3, Command, KeyRound, LayoutDashboard, LogOut, Menu, RefreshCw, Settings2, ShieldCheck, Users, X } from "lucide-react";
 
 type Mode = { id: string; name?: string; title?: string; description?: string; enabled?: boolean; createdAt?: string };
 type RequestItem = { id: string; status: string; mode?: string; modeName?: string; playerName?: string; createdAt?: string; externalRoomId?: string };
@@ -47,8 +47,8 @@ export default function Home() {
       const requestData = await requestResponse.json();
       if (!modeResponse.ok) throw new Error(modeData.error || "Falha ao carregar modos.");
       if (!requestResponse.ok) throw new Error(requestData.error || "Falha ao carregar solicitações.");
-      setModes(Array.isArray(modeData) ? modeData : modeData.items || modeData.data || []);
-      setRequests(Array.isArray(requestData) ? requestData : requestData.items || requestData.data || []);
+      setModes(Array.isArray(modeData.modes) ? modeData.modes : []);
+      setRequests(Array.isArray(requestData.roomRequests) ? requestData.roomRequests : []);
       setLastUpdate(new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
     } catch (error) {
       setApiError(error instanceof Error ? error.message : "Erro ao carregar dados.");
