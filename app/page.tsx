@@ -39,7 +39,7 @@ export default function Home() {
   const [apiUrlDraft, setApiUrlDraft] = useState(API_URL);
   const [apiMessage, setApiMessage] = useState("");
 
-  useEffect(() => { const saved = window.localStorage.getItem("zyphor_api_url"); if (saved) { setApiUrl(saved.replace(/\\/+$/, "")); setApiUrlDraft(saved); } }, []);
+  useEffect(() => { const saved = window.localStorage.getItem("zyphor_api_url"); if (saved) { setApiUrl(saved.replace(/\/+$/, "")); setApiUrlDraft(saved); } }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -60,7 +60,7 @@ export default function Home() {
 
   useEffect(() => { void loadData(); }, [loadData]);
 
-  const saveApiUrl = () => { const clean = apiUrlDraft.trim().replace(/\\/+$/, ""); if (!/^https?:\\/\\//i.test(clean)) { setApiMessage("Informe uma URL completa começando com https://."); return; } window.localStorage.setItem("zyphor_api_url", clean); setApiUrl(clean); setApiMessage("URL salva neste navegador. Testando conexão..."); };
+  const saveApiUrl = () => { const clean = apiUrlDraft.trim().replace(/\/+$/, ""); if (!/^https?:\/\//i.test(clean)) { setApiMessage("Informe uma URL completa começando com https://."); return; } window.localStorage.setItem("zyphor_api_url", clean); setApiUrl(clean); setApiMessage("URL salva neste navegador. Testando conexão..."); };
 
   const queued = requests.filter((r) => r.status === "queued").length;
   const processing = requests.filter((r) => r.status === "processing").length;
