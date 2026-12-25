@@ -6,12 +6,14 @@ import { Activity, Boxes, CircleHelp, Clock3, Command, Gamepad2, LayoutDashboard
 const API_URL = (process.env.NEXT_PUBLIC_ZYPHOR_API_URL || "").replace(/\/+$/, "");
 
 type Mode = { id: string; name?: string; title?: string; description?: string; enabled?: boolean; createdAt?: string };
-type RequestItem = { id: string; status: string; mode?: string; modeName?: string; playerName?: string; createdAt?: string; externalRoomId?: string };\ntype Room = { id: string; modeId: string; modeName?: string; serverName: string; status: "waiting" | "running" | "finished" | "cancelled"; participantCount: number; capacity: number; createdAt: string; updatedAt: string };
+type RequestItem = { id: string; status: string; mode?: string; modeName?: string; playerName?: string; createdAt?: string; externalRoomId?: string };
+type Room = { id: string; modeId: string; modeName?: string; serverName: string; status: "waiting" | "running" | "finished" | "cancelled"; participantCount: number; capacity: number; createdAt: string; updatedAt: string };
 
 const nav = [
   { label: "Visão geral", icon: LayoutDashboard, active: true },
   { label: "Modos", icon: Boxes },
-  { label: "Solicitações", icon: Clock3 },\n  { label: "Monitor ao vivo", icon: Gamepad2 },
+  { label: "Solicitações", icon: Clock3 },
+  { label: "Monitor ao vivo", icon: Gamepad2 },
   { label: "Integrações", icon: Activity },
   { label: "Configurações", icon: Settings2 }
 ];
@@ -29,7 +31,8 @@ export default function Home() {
   const [mobileNav, setMobileNav] = useState(false);
   const [section, setSection] = useState("Visão geral");
   const [modes, setModes] = useState<Mode[]>([]);
-  const [requests, setRequests] = useState<RequestItem[]>([]);\n  const [rooms, setRooms] = useState<Room[]>([]);
+  const [requests, setRequests] = useState<RequestItem[]>([]);
+  const [rooms, setRooms] = useState<Room[]>([]);
   const [apiError, setApiError] = useState("");
   const [lastUpdate, setLastUpdate] = useState("");
   const [secretOpen, setSecretOpen] = useState(false);
@@ -43,7 +46,8 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Falha ao carregar dados.");
       setModes(Array.isArray(data.modes) ? data.modes : []);
-      setRequests(Array.isArray(data.roomRequests) ? data.roomRequests : []);\n      setRooms(Array.isArray(data.rooms) ? data.rooms : []);
+      setRequests(Array.isArray(data.roomRequests) ? data.roomRequests : []);
+      setRooms(Array.isArray(data.rooms) ? data.rooms : []);
       setLastUpdate(new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
     } catch (error) {
       setApiError(error instanceof Error ? error.message : "Erro ao carregar dados.");
@@ -54,7 +58,8 @@ export default function Home() {
 
   const queued = requests.filter((r) => r.status === "queued").length;
   const processing = requests.filter((r) => r.status === "processing").length;
-  const completed = requests.filter((r) => r.status === "completed").length;\n  const activeRooms = rooms.filter((room) => room.status === "waiting" || room.status === "running").length;
+  const completed = requests.filter((r) => r.status === "completed").length;
+  const activeRooms = rooms.filter((room) => room.status === "waiting" || room.status === "running").length;
 
   return <main className="min-h-screen">
     <div className="secret-orbs" aria-hidden="true">
@@ -93,7 +98,8 @@ export default function Home() {
             <StatCard label="Modos cadastrados" value={String(modes.length)} hint="Registros recebidos da API" icon={Boxes}/>
             <StatCard label="Solicitações" value={String(requests.length)} hint="Total carregado" icon={Users}/>
             <StatCard label="Na fila" value={String(queued)} hint="Aguardando processamento" icon={Clock3}/>
-            <StatCard label="Concluídas" value={String(completed)} hint={processing + " em processamento"} icon={ShieldCheck}/>\n            <StatCard label="Salas monitoradas" value={String(activeRooms)} hint={rooms.length + " registros no total"} icon={Gamepad2}/>
+            <StatCard label="Concluídas" value={String(completed)} hint={processing + " em processamento"} icon={ShieldCheck}/>
+            <StatCard label="Salas monitoradas" value={String(activeRooms)} hint={rooms.length + " registros no total"} icon={Gamepad2}/>
           </div> : null}
 
           {section === "Visão geral" || section === "Solicitações" ? <div className="surface mt-6 overflow-hidden rounded-2xl">
