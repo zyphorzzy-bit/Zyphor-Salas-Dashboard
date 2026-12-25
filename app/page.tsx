@@ -81,7 +81,7 @@ export default function Home() {
 
           {apiError && <div className="mb-5 rounded-xl border border-amber-500/20 bg-amber-500/[.06] p-4 text-sm text-amber-200">{apiError}<p className="mt-1 text-xs text-amber-200/60">Confira NEXT_PUBLIC_ZYPHOR_API_URL na configuração de build do Dashboard e API_KEY somente na hospedagem da API.</p></div>}
 
-          {section === "Visão geral" || section === "Solicitações" ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {section === "Visão geral" || section === "Solicitações" ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <StatCard label="Modos cadastrados" value={String(modes.length)} hint="Registros recebidos da API" icon={Boxes}/>
             <StatCard label="Solicitações" value={String(requests.length)} hint="Total carregado" icon={Users}/>
             <StatCard label="Na fila" value={String(queued)} hint="Aguardando processamento" icon={Clock3}/>
