@@ -29,7 +29,7 @@ jobs:
       - name: Build static site
         run: npm run build
         env:
-          NEXT_PUBLIC_ZYPHOR_API_URL: ${{ vars.ZYPHOR_API_URL }}
+          NEXT_PUBLIC_ZYPHOR_API_URL: ${{ vars.ZYPHOR_API || vars.ZYPHOR_API_URL }}
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
