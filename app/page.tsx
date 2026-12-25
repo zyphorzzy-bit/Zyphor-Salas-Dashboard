@@ -8,10 +8,12 @@ const API_URL = (process.env.NEXT_PUBLIC_ZYPHOR_API_URL || "").replace(/\/+$/, "
 type Mode = { id: string; name?: string; title?: string; description?: string; enabled?: boolean; createdAt?: string };
 type RequestItem = { id: string; status: string; mode?: string; modeName?: string; playerName?: string; createdAt?: string; externalRoomId?: string };
 type Room = { id: string; modeId: string; modeName?: string; serverName: string; status: "waiting" | "running" | "finished" | "cancelled"; participantCount: number; capacity: number; createdAt: string; updatedAt: string };
+type Rotation = { enabled: boolean; intervalMinutes: number; currentMode?: { id: string; name: string } | null; nextMode?: { id: string; name: string } | null; nextRotationAt?: string | null; modeIds: string[] };
 
 const nav = [
   { label: "Visão geral", icon: LayoutDashboard, active: true },
   { label: "Modos", icon: Boxes },
+  { label: "Rotação", icon: RefreshCw },
   { label: "Solicitações", icon: Clock3 },
   { label: "Monitor ao vivo", icon: Gamepad2 },
   { label: "Integrações", icon: Activity },
@@ -34,6 +36,7 @@ export default function Home() {
   const [modes, setModes] = useState<Mode[]>([]);
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [rotation, setRotation] = useState<Rotation>({ enabled: false, intervalMinutes: 30, modeIds: [] });
   const [apiError, setApiError] = useState("");
   const [lastUpdate, setLastUpdate] = useState("");
   const [apiUrl, setApiUrl] = useState(API_URL);
@@ -63,6 +66,7 @@ export default function Home() {
       setModes(Array.isArray(data.modes) ? data.modes : []);
       setRequests(Array.isArray(data.roomRequests) ? data.roomRequests : []);
       setRooms(Array.isArray(data.rooms) ? data.rooms : []);
+      setRotation(data.rotation || { enabled: false, intervalMinutes: 30, modeIds: [] });
       setLastUpdate(new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
     } catch (error) {
       setApiError(error instanceof Error ? error.message : "Erro ao carregar dados.");
@@ -70,6 +74,7 @@ export default function Home() {
   }, [apiUrl]);
 
   useEffect(() => { void loadData(); }, [loadData]);
+  useEffect(() => { const timer = window.setInterval(() => { void loadData(); }, 30000); return () => window.clearInterval(timer); }, [loadData]);
 
   const saveApiUrl = () => { const clean = apiUrlDraft.trim().replace(/\/+$/, ""); if (!/^https?:\/\//i.test(clean)) { setApiMessage("Informe uma URL completa começando com https://."); return; } window.localStorage.setItem("zyphor_api_url", clean); setApiUrl(clean); setApiMessage("URL salva neste navegador. Testando conexão..."); };
 
@@ -122,6 +127,8 @@ export default function Home() {
               <div className="mt-3 text-[11px] text-slate-600">ID e senha da sala não são exibidos nesta visão pública.</div>
             </article>)}</div> : <div className="surface grid min-h-48 place-items-center rounded-2xl p-6 text-center"><div><Gamepad2 className="mx-auto text-slate-600" size={25}/><p className="mt-3 text-sm text-slate-300">Nenhuma sala registrada</p><p className="mt-1 text-xs text-slate-600">Quando o bot ou uma integração autorizada registrar salas, elas aparecerão aqui.</p></div></div>}
           </div>}
+          {section === "Rotação" && <div className="mt-6 space-y-4"><div className="surface rounded-2xl p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-xs font-semibold tracking-[.18em] text-cyan">ROTAÇÃO CENTRAL</div><h2 className="mt-2 text-xl font-semibold">{rotation.enabled ? "Rotação automática ativa" : "Rotação pausada"}</h2><p className="mt-2 text-sm text-slate-400">A API controla uma única sequência compartilhada pelos clientes conectados.</p></div><span className={`rounded-full border px-3 py-1.5 text-xs ${rotation.enabled ? "border-emerald-500/30 text-emerald-300" : "border-line text-slate-400"}`}>{rotation.enabled ? "Ativa" : "Pausada"}</span></div><div className="mt-6 grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-line bg-black/20 p-4"><div className="text-xs text-slate-500">Modo atual</div><div className="mt-2 font-semibold">{rotation.currentMode?.name || "Não definido"}</div></div><div className="rounded-xl border border-line bg-black/20 p-4"><div className="text-xs text-slate-500">Próximo modo</div><div className="mt-2 font-semibold">{rotation.nextMode?.name || "—"}</div></div><div className="rounded-xl border border-line bg-black/20 p-4"><div className="text-xs text-slate-500">Intervalo</div><div className="mt-2 font-semibold">{rotation.intervalMinutes} minuto(s)</div></div></div><div className="mt-4 text-xs text-slate-500">{rotation.nextRotationAt ? "Próxima troca prevista: " + new Date(rotation.nextRotationAt).toLocaleString("pt-BR") : "Nenhuma troca agendada."}</div><div className="mt-5 rounded-xl border border-cyan/20 bg-cyan/[.04] p-4 text-xs leading-5 text-slate-400">Para editar os modos, a ordem, o intervalo ou ativar/pausar a rotação, abra o <a href="./owner" className="font-semibold text-cyan underline">Owner Panel → Rotação</a>. Discord e Telegram devem consultar esta mesma API para acompanhar a sequência.</div></div></div>}
+
           {section === "Modos" && <div className="surface mt-6 overflow-hidden rounded-2xl"><div className="border-b border-line px-5 py-4"><h2 className="font-semibold">Modos cadastrados</h2><p className="mt-1 text-xs text-slate-500">Lista sincronizada com a API.</p></div>{modes.length ? <div className="divide-y divide-line/70">{modes.map((mode) => <div key={mode.id} className="flex items-center justify-between gap-3 px-5 py-4"><div><div className="text-sm font-medium">{mode.name || mode.title || "Modo sem nome"}</div><div className="mt-1 text-xs text-slate-500">{mode.description || "Sem descrição"}</div></div><span className="rounded-full border border-line px-2.5 py-1 text-xs text-slate-400">{mode.enabled === false ? "Desativado" : "Ativo"}</span></div>)}</div> : <p className="p-8 text-center text-sm text-slate-500">Nenhum modo cadastrado.</p>}</div>}
 
           {section === "Integrações" && <div className="mt-6 space-y-4"><div className="surface rounded-2xl p-6"><div className="grid h-11 w-11 place-items-center rounded-xl bg-cyan/10 text-cyan"><Activity size={21}/></div><h2 className="mt-4 text-lg font-semibold">Conectar API ZYPhor</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Cole aqui a URL pública da hospedagem onde a ZYPhor Salas API está instalada. Não coloque chave, token ou senha neste campo.</p><label className="mt-5 block text-xs font-medium text-slate-400">URL base da API</label><div className="mt-2 flex flex-col gap-2 sm:flex-row"><input value={apiUrlDraft} onChange={(e) => setApiUrlDraft(e.target.value)} placeholder="https://sua-api.exemplo.com" className="min-w-0 flex-1 rounded-xl border border-line bg-black/20 px-4 py-3 text-sm text-white outline-none focus:border-cyan"/><button onClick={saveApiUrl} className="rounded-xl bg-cyan px-5 py-3 text-sm font-semibold text-ink hover:brightness-110">Salvar e testar</button></div>{apiMessage && <p className="mt-3 text-xs text-cyan">{apiMessage}</p>}<p className="mt-3 break-all text-xs text-slate-500">URL usada para leitura: {apiUrl ? apiUrl + "/public/dashboard" : "Ainda não configurada"}</p></div><div className="surface rounded-2xl p-6"><h3 className="font-semibold">Onde encontrar essa URL?</h3><ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-6 text-slate-400"><li>Abra o painel da hospedagem onde você publicou o repositório <strong className="text-slate-200">Zyphor-Salas-Api</strong>.</li><li>Entre no serviço da API e procure por <strong className="text-slate-200">Domains</strong>, <strong className="text-slate-200">Domínios</strong> ou <strong className="text-slate-200">Public URL</strong>.</li><li>Copie o domínio HTTPS gerado pela hospedagem. Use somente a URL base, sem adicionar <code className="text-cyan">/public/dashboard</code>.</li><li>Cole no campo acima e clique em <strong className="text-slate-200">Salvar e testar</strong>. A URL fica salva apenas neste navegador.</li></ol><div className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/[.06] p-4 text-xs leading-5 text-amber-200">A chave ZYPHOR_API_KEY nunca deve ser colocada no Dashboard ou no navegador. Ela fica somente nas variáveis privadas da hospedagem da API e do bot.</div><div className="mt-4 text-xs text-slate-500">Se a API ainda não estiver hospedada, primeiro publique o repositório Zyphor-Salas-Api e gere um domínio público HTTPS.</div></div><div className="surface rounded-2xl p-6"><h3 className="font-semibold">Rotas utilizadas</h3><p className="mt-2 text-xs text-slate-500">O Dashboard consulta somente esta rota pública no momento:</p><code className="mt-3 block break-all rounded-lg bg-black/30 p-3 text-xs text-cyan">GET /public/dashboard</code></div></div>}
