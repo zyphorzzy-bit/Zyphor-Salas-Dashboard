@@ -42,7 +42,7 @@ export default function OwnerPage() {
 
   const request = useCallback(async (path: string, method = "GET", body?: unknown, token = key) => {
     if (!apiUrl) throw new Error("Configure primeiro a URL base da API na tela principal, em Integrações.");
-    const response = await fetch(apiUrl.replace(/\\/+$/, "") + path, {
+    const response = await fetch(apiUrl.replace(/\/+$/, "") + path, {
       method,
       headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...(token ? { Authorization: "Bearer " + token } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -94,7 +94,7 @@ export default function OwnerPage() {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (key) headers.Authorization = "Bearer " + key;
       else headers["X-Owner-Setup-Secret"] = setupSecret.trim();
-      const response = await fetch(apiUrl.replace(/\\/+$/, "") + "/public/owner-key/generate", { method: "POST", headers, body: "{}", cache: "no-store" });
+      const response = await fetch(apiUrl.replace(/\/+$/, "") + "/public/owner-key/generate", { method: "POST", headers, body: "{}", cache: "no-store" });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Falha ao gerar a chave.");
       setNewOwnerKey(data.key); setKey(data.key); setKeyInput(data.key);
