@@ -15,7 +15,8 @@ const nav = [
   { label: "Solicitações", icon: Clock3 },
   { label: "Monitor ao vivo", icon: Gamepad2 },
   { label: "Integrações", icon: Activity },
-  { label: "Configurações", icon: Settings2 }
+  { label: "Configurações", icon: Settings2 },
+  { label: "Proprietário", icon: ShieldCheck }
 ];
 
 function StatCard({ label, value, hint, icon: Icon }: { label: string; value: string; hint: string; icon: typeof Activity }) {
@@ -73,7 +74,7 @@ export default function Home() {
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-[#0d1116] p-5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileNav ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex items-center justify-between"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan text-ink"><Command size={21}/></div><div className="font-semibold tracking-wide">ZYPhor <span className="text-cyan">Salas</span><div className="text-[10px] font-normal tracking-[.2em] text-slate-500">DASHBOARD</div></div></div><button onClick={() => setMobileNav(false)} className="text-slate-500 lg:hidden"><X size={19}/></button></div>
         <div className="mt-10 text-[10px] font-semibold tracking-[.2em] text-slate-600">GERENCIAMENTO</div>
-        <nav className="mt-3 space-y-1">{nav.map((item) => <button key={item.label} onClick={() => { setSection(item.label); setMobileNav(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${section === item.label ? "bg-cyan/10 text-cyan" : "text-slate-400 hover:bg-white/[.04] hover:text-white"}`}><item.icon size={17}/>{item.label}{section === item.label && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan"/>}</button>)}</nav>
+        <nav className="mt-3 space-y-1">{nav.map((item) => <button key={item.label} onClick={() => { if (item.label === "Proprietário") { window.location.href = "./owner"; return; } setSection(item.label); setMobileNav(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${section === item.label ? "bg-cyan/10 text-cyan" : "text-slate-400 hover:bg-white/[.04] hover:text-white"}`}><item.icon size={17}/>{item.label}{section === item.label && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-cyan"/>}</button>)}</nav>
         <div className="mt-auto rounded-2xl border border-line bg-white/[.025] p-4"><div className="flex items-center gap-2 text-xs font-medium"><span className="h-2 w-2 rounded-full bg-emerald-400"/>{apiError ? "API sem conexão" : "Painel conectado"}</div><p className="mt-2 text-xs leading-5 text-slate-500">A leitura dos dados acontece pela rota pública e limitada da API.</p></div>
       </aside>
 
