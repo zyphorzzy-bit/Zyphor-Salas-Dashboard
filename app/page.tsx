@@ -48,8 +48,18 @@ export default function Home() {
     try {
       if (!apiUrl) throw new Error("Informe a URL pública da API na seção Integrações.");
       const response = await fetch(apiUrl + "/public/dashboard", { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Falha ao carregar dados.");
+      const contentType = response.headers.get("content-type") || "";
+      const raw = await response.text();
+      let data: any;
+      try { data = JSON.parse(raw); }
+      catch {
+        const looksLikeHtml = /<!doctype html|<html[\\s>]/i.test(raw);
+        throw new Error(looksLikeHtml
+          ? "A URL configurada não está apontando para a API ZYPhor (recebi uma página HTML). Informe o domínio público do serviço Zyphor-Salas-Api, não o endereço do Dashboard/GitHub."
+          : "A API respondeu em formato inválido. Confira se o serviço Zyphor-Salas-Api está iniciado.");
+      }
+      if (!contentType.includes("application/json")) throw new Error("A URL respondeu com " + (contentType || "tipo de conteúdo desconhecido") + ", não JSON. Confira o domínio da API.");
+      if (!response.ok) throw new Error(data.message || "Falha ao carregar dados (HTTP " + response.status + ").");
       setModes(Array.isArray(data.modes) ? data.modes : []);
       setRequests(Array.isArray(data.roomRequests) ? data.roomRequests : []);
       setRooms(Array.isArray(data.rooms) ? data.rooms : []);
