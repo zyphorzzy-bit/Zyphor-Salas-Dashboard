@@ -21,15 +21,3 @@ button, input { font: inherit; }
 }
 .muted { color: #87939e; }
 
-.secret-orbs { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
-.secret-orbs span, .secret-orbs button { position: absolute; width: 7px; height: 7px; border: 0; border-radius: 999px; background: #42d9e8; box-shadow: 0 0 12px 3px rgba(66,217,232,.55); opacity: .55; pointer-events: none; animation: orb-drift 13s ease-in-out infinite alternate; }
-.secret-orbs span:nth-child(1) { left: 13%; top: 22%; animation-duration: 17s; }
-.secret-orbs span:nth-child(2) { left: 79%; top: 31%; animation-duration: 21s; animation-delay: -7s; }
-.secret-orbs span:nth-child(3) { left: 52%; top: 78%; animation-duration: 15s; animation-delay: -4s; }
-.secret-orbs span:nth-child(4) { left: 91%; top: 66%; animation-duration: 19s; animation-delay: -11s; }
-.secret-orbs span:nth-child(5) { left: 31%; top: 88%; animation-duration: 23s; animation-delay: -9s; }
-.secret-orbs button { pointer-events: auto; cursor: pointer; width: 10px; height: 10px; right: 22px; bottom: 22px; opacity: .22; animation: secret-hop 11s steps(1,end) infinite; }
-.secret-orbs button:hover { opacity: .9; }
-@keyframes orb-drift { 0% { transform: translate(0,0) scale(.8); } 50% { transform: translate(34px,-26px) scale(1.35); } 100% { transform: translate(-22px,30px) scale(.7); } }
-@keyframes secret-hop { 0%,24% { right:22px;bottom:22px; } 25%,49% { right:14%;bottom:18%; } 50%,74% { right:42%;bottom:12%; } 75%,99% { right:8%;bottom:48%; } }
-@media (prefers-reduced-motion: reduce) { .secret-orbs span,.secret-orbs button { animation:none; } }
