@@ -36,8 +36,16 @@ export default function OwnerPage() {
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store"
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || "A API recusou a operação.");
+    const raw = await response.text();
+    let data: any = {};
+    try { data = raw ? JSON.parse(raw) : {}; }
+    catch {
+      if (/<!doctype html|<html[\\s>]/i.test(raw)) {
+        throw new Error("Recebi HTML em vez de JSON. A URL salva não é o domínio da API Zyphor-Salas-Api ou a rota não existe.");
+      }
+      throw new Error("A API respondeu em formato inválido. Verifique se o servidor está iniciado.");
+    }
+    if (!response.ok) throw new Error(data.message || "A API recusou a operação (HTTP " + response.status + ").");
     return data;
   }
 
