@@ -2,22 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root {
+  color-scheme: dark;
+  --page: #0b0e11;
+  --panel: #12171c;
+  --panel-raised: #171e24;
+  --line: #29343c;
+  --accent: #72cbd2;
+  --accent-strong: #8bdde2;
+  --text: #edf2f3;
+  --muted: #94a2aa;
+}
+
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
+html { background: var(--page); }
 body {
   margin: 0;
-  background: #090b0e;
-  color: #edf2f5;
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(ellipse at 82% -12%, rgba(78, 153, 161, .13), transparent 38rem),
+    radial-gradient(ellipse at 0% 45%, rgba(67, 102, 112, .07), transparent 34rem),
+    var(--page);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .005em;
+  -webkit-font-smoothing: antialiased;
 }
-button, input { font: inherit; }
-::selection { background: rgba(66,217,232,.25); color: white; }
+
+button, input, textarea, select { font: inherit; }
+button { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+button:active { transform: translateY(1px); }
+input, textarea, select { color-scheme: dark; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 2px solid rgba(114, 203, 210, .72);
+  outline-offset: 2px;
+}
+::selection { background: rgba(114, 203, 210, .25); color: white; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
 .scrollbar-none { scrollbar-width: none; }
-.surface {
-  background: linear-gradient(145deg, rgba(20,25,31,.98), rgba(14,18,23,.98));
-  border: 1px solid #252c34;
-}
-.muted { color: #87939e; }
 
+.surface {
+  background: linear-gradient(145deg, rgba(23, 30, 36, .96), rgba(17, 23, 28, .98));
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .13);
+}
+.muted { color: var(--muted); }
+
+aside {
+  background: rgba(14, 19, 23, .94) !important;
+  border-color: #263139 !important;
+  backdrop-filter: blur(18px);
+}
+header.sticky {
+  background: rgba(11, 15, 18, .86) !important;
+  border-color: #263139 !important;
+}
