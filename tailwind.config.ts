@@ -5,13 +5,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#090b0e",
-        panel: "#11151a",
-        line: "#252c34",
-        cyan: "#42d9e8"
+        ink: "#0b0e11",
+        panel: "#141a1f",
+        line: "#29343c",
+        cyan: "#72cbd2"
       },
       boxShadow: {
-        glow: "0 0 32px rgba(66, 217, 232, 0.10)"
+        glow: "0 0 28px rgba(114, 203, 210, 0.08)"
       }
     }
   },
