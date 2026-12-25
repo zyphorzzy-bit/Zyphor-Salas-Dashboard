@@ -35,7 +35,6 @@ export default function Home() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [apiError, setApiError] = useState("");
   const [lastUpdate, setLastUpdate] = useState("");
-  const [secretOpen, setSecretOpen] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -62,18 +61,6 @@ export default function Home() {
   const activeRooms = rooms.filter((room) => room.status === "waiting" || room.status === "running").length;
 
   return <main className="min-h-screen">
-    <div className="secret-orbs" aria-hidden="true">
-      <span /><span /><span /><span /><span />
-      <button type="button" aria-label="Acesso reservado" title="" onClick={() => setSecretOpen(true)} />
-    </div>
-    {secretOpen && <div className="fixed inset-0 z-[80] grid place-items-center bg-black/80 p-5 backdrop-blur-sm" onClick={() => setSecretOpen(false)}>
-      <div className="surface w-full max-w-sm rounded-2xl p-6" onClick={(event) => event.stopPropagation()}>
-        <div className="text-xs font-semibold tracking-[.2em] text-cyan">ÁREA RESERVADA</div>
-        <h2 className="mt-2 text-xl font-semibold">Acesso do proprietário</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-400">O ponto secreto está ativo. A ativação segura do proprietário depende da configuração da API hospedada.</p>
-        <button type="button" onClick={() => setSecretOpen(false)} className="mt-5 w-full rounded-xl border border-line px-4 py-3 text-sm text-slate-300">Fechar</button>
-      </div>
-    </div>}
     <div className="mx-auto flex min-h-screen max-w-[1600px]">
       {mobileNav && <button aria-label="Fechar menu" onClick={() => setMobileNav(false)} className="fixed inset-0 z-30 bg-black/70 lg:hidden"/>}
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-[#0d1116] p-5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileNav ? "translate-x-0" : "-translate-x-full"}`}>
@@ -92,7 +79,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl p-4 sm:p-7">
           <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><div className="text-xs font-semibold tracking-[.18em] text-cyan">CENTRAL DE CONTROLE</div><h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Visão geral</h1><p className="mt-2 text-sm text-slate-500">Acompanhe os modos e as solicitações gerenciadas pela API.</p></div><div className="flex items-center gap-2 text-xs text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-400"/>{apiError ? "Verifique a conexão" : "Atualização manual disponível"}</div></div>
 
-          {apiError && <div className="mb-5 rounded-xl border border-amber-500/20 bg-amber-500/[.06] p-4 text-sm text-amber-200">{apiError}<p className="mt-1 text-xs text-amber-200/60">Confira ZYPHOR_API_URL e ZYPHOR_API_KEY nas variáveis da hospedagem.</p></div>}
+          {apiError && <div className="mb-5 rounded-xl border border-amber-500/20 bg-amber-500/[.06] p-4 text-sm text-amber-200">{apiError}<p className="mt-1 text-xs text-amber-200/60">Confira NEXT_PUBLIC_ZYPHOR_API_URL na configuração de build do Dashboard e API_KEY somente na hospedagem da API.</p></div>}
 
           {section === "Visão geral" || section === "Solicitações" ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Modos cadastrados" value={String(modes.length)} hint="Registros recebidos da API" icon={Boxes}/>
