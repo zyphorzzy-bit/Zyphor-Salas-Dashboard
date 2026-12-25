@@ -1,17 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Activity, Boxes, CircleHelp, Clock3, Command, LayoutDashboard, Menu, RefreshCw, Settings2, ShieldCheck, Users, X } from "lucide-react";
+import { Activity, Boxes, CircleHelp, Clock3, Command, Gamepad2, LayoutDashboard, Menu, RefreshCw, Settings2, ShieldCheck, Users, X } from "lucide-react";
 
 const API_URL = (process.env.NEXT_PUBLIC_ZYPHOR_API_URL || "").replace(/\/+$/, "");
 
 type Mode = { id: string; name?: string; title?: string; description?: string; enabled?: boolean; createdAt?: string };
-type RequestItem = { id: string; status: string; mode?: string; modeName?: string; playerName?: string; createdAt?: string; externalRoomId?: string };
+type RequestItem = { id: string; status: string; mode?: string; modeName?: string; playerName?: string; createdAt?: string; externalRoomId?: string };\ntype Room = { id: string; modeId: string; modeName?: string; serverName: string; status: "waiting" | "running" | "finished" | "cancelled"; participantCount: number; capacity: number; createdAt: string; updatedAt: string };
 
 const nav = [
   { label: "Visão geral", icon: LayoutDashboard, active: true },
   { label: "Modos", icon: Boxes },
-  { label: "Solicitações", icon: Clock3 },
+  { label: "Solicitações", icon: Clock3 },\n  { label: "Monitor ao vivo", icon: Gamepad2 },
   { label: "Integrações", icon: Activity },
   { label: "Configurações", icon: Settings2 }
 ];
@@ -29,7 +29,7 @@ export default function Home() {
   const [mobileNav, setMobileNav] = useState(false);
   const [section, setSection] = useState("Visão geral");
   const [modes, setModes] = useState<Mode[]>([]);
-  const [requests, setRequests] = useState<RequestItem[]>([]);
+  const [requests, setRequests] = useState<RequestItem[]>([]);\n  const [rooms, setRooms] = useState<Room[]>([]);
   const [apiError, setApiError] = useState("");
   const [lastUpdate, setLastUpdate] = useState("");
   const [secretOpen, setSecretOpen] = useState(false);
@@ -43,7 +43,7 @@ export default function Home() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Falha ao carregar dados.");
       setModes(Array.isArray(data.modes) ? data.modes : []);
-      setRequests(Array.isArray(data.roomRequests) ? data.roomRequests : []);
+      setRequests(Array.isArray(data.roomRequests) ? data.roomRequests : []);\n      setRooms(Array.isArray(data.rooms) ? data.rooms : []);
       setLastUpdate(new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
     } catch (error) {
       setApiError(error instanceof Error ? error.message : "Erro ao carregar dados.");
@@ -54,7 +54,7 @@ export default function Home() {
 
   const queued = requests.filter((r) => r.status === "queued").length;
   const processing = requests.filter((r) => r.status === "processing").length;
-  const completed = requests.filter((r) => r.status === "completed").length;
+  const completed = requests.filter((r) => r.status === "completed").length;\n  const activeRooms = rooms.filter((room) => room.status === "waiting" || room.status === "running").length;
 
   return <main className="min-h-screen">
     <div className="secret-orbs" aria-hidden="true">
@@ -93,7 +93,7 @@ export default function Home() {
             <StatCard label="Modos cadastrados" value={String(modes.length)} hint="Registros recebidos da API" icon={Boxes}/>
             <StatCard label="Solicitações" value={String(requests.length)} hint="Total carregado" icon={Users}/>
             <StatCard label="Na fila" value={String(queued)} hint="Aguardando processamento" icon={Clock3}/>
-            <StatCard label="Concluídas" value={String(completed)} hint={processing + " em processamento"} icon={ShieldCheck}/>
+            <StatCard label="Concluídas" value={String(completed)} hint={processing + " em processamento"} icon={ShieldCheck}/>\n            <StatCard label="Salas monitoradas" value={String(activeRooms)} hint={rooms.length + " registros no total"} icon={Gamepad2}/>
           </div> : null}
 
           {section === "Visão geral" || section === "Solicitações" ? <div className="surface mt-6 overflow-hidden rounded-2xl">
@@ -101,6 +101,16 @@ export default function Home() {
             {requests.length ? <div className="overflow-x-auto"><table className="w-full min-w-[580px] text-left text-sm"><thead className="bg-white/[.02] text-xs text-slate-500"><tr><th className="px-5 py-3 font-medium">ID</th><th className="px-5 py-3 font-medium">Modo</th><th className="px-5 py-3 font-medium">Status</th><th className="px-5 py-3 font-medium">Sala externa</th></tr></thead><tbody>{requests.slice(0, 8).map((item) => <tr key={item.id} className="border-t border-line/70"><td className="px-5 py-4 font-mono text-xs text-slate-400">{item.id.slice(0, 12)}</td><td className="px-5 py-4">{item.modeName || item.mode || "—"}</td><td className="px-5 py-4"><span className="rounded-full border border-line px-2.5 py-1 text-xs text-slate-300">{item.status}</span></td><td className="px-5 py-4 text-xs text-slate-500">{item.externalRoomId || "—"}</td></tr>)}</tbody></table></div> : <div className="grid min-h-44 place-items-center px-5 text-center"><div><div className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-white/[.04] text-slate-500"><Clock3 size={19}/></div><p className="mt-3 text-sm text-slate-300">Nenhuma solicitação encontrada</p><p className="mt-1 text-xs text-slate-600">Quando a API receber solicitações, elas aparecerão aqui.</p></div></div>}
           </div> : null}
 
+
+          {section === "Monitor ao vivo" && <div className="mt-6 space-y-4">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end"><div><h2 className="text-lg font-semibold">Monitor de salas</h2><p className="mt-1 text-xs text-slate-500">Acompanhamento dos registros recebidos pela API. Dados do jogo só aparecem quando uma integração autorizada os enviar.</p></div><span className="rounded-full border border-line px-3 py-1.5 text-xs text-slate-400">{activeRooms} salas ativas</span></div>
+            {rooms.length ? <div className="grid gap-3 xl:grid-cols-2">{rooms.map((room) => <article key={room.id} className="surface rounded-2xl p-5">
+              <div className="flex items-start justify-between gap-3"><div><div className="text-xs tracking-wide text-cyan">{room.modeName || room.modeId}</div><h3 className="mt-1 text-base font-semibold">{room.serverName}</h3><div className="mt-1 font-mono text-[11px] text-slate-600">{room.id}</div></div><span className={`rounded-full border px-2.5 py-1 text-[11px] ${room.status === "running" ? "border-emerald-500/30 text-emerald-300" : room.status === "waiting" ? "border-cyan/30 text-cyan" : "border-line text-slate-400"}`}>{room.status === "running" ? "Em andamento" : room.status === "waiting" ? "Aguardando" : room.status === "finished" ? "Finalizada" : "Cancelada"}</span></div>
+              <div className="mt-5 flex items-end justify-between"><div><div className="text-xs text-slate-500">Participantes</div><div className="mt-1 text-2xl font-semibold tabular-nums">{room.participantCount}<span className="text-sm text-slate-500">/{room.capacity}</span></div></div><div className="text-right text-xs text-slate-500">Atualizada<br/>{new Date(room.updatedAt).toLocaleString("pt-BR")}</div></div>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full bg-cyan" style={{ width: `${Math.min(100, room.participantCount / Math.max(1, room.capacity) * 100)}%` }}/></div>
+              <div className="mt-3 text-[11px] text-slate-600">ID e senha da sala não são exibidos nesta visão pública.</div>
+            </article>)}</div> : <div className="surface grid min-h-48 place-items-center rounded-2xl p-6 text-center"><div><Gamepad2 className="mx-auto text-slate-600" size={25}/><p className="mt-3 text-sm text-slate-300">Nenhuma sala registrada</p><p className="mt-1 text-xs text-slate-600">Quando o bot ou uma integração autorizada registrar salas, elas aparecerão aqui.</p></div></div>}
+          </div>}
           {section === "Modos" && <div className="surface mt-6 overflow-hidden rounded-2xl"><div className="border-b border-line px-5 py-4"><h2 className="font-semibold">Modos cadastrados</h2><p className="mt-1 text-xs text-slate-500">Lista sincronizada com a API.</p></div>{modes.length ? <div className="divide-y divide-line/70">{modes.map((mode) => <div key={mode.id} className="flex items-center justify-between gap-3 px-5 py-4"><div><div className="text-sm font-medium">{mode.name || mode.title || "Modo sem nome"}</div><div className="mt-1 text-xs text-slate-500">{mode.description || "Sem descrição"}</div></div><span className="rounded-full border border-line px-2.5 py-1 text-xs text-slate-400">{mode.enabled === false ? "Desativado" : "Ativo"}</span></div>)}</div> : <p className="p-8 text-center text-sm text-slate-500">Nenhum modo cadastrado.</p>}</div>}
 
           {["Integrações", "Configurações"].includes(section) && <div className="surface mt-6 rounded-2xl p-6"><div className="grid h-11 w-11 place-items-center rounded-xl bg-cyan/10 text-cyan"><Settings2 size={21}/></div><h2 className="mt-4 text-lg font-semibold">{section}</h2><p className="mt-2 max-w-xl text-sm leading-6 text-slate-400">Esta área será conectada às configurações reais da API nas próximas etapas. Nenhuma alteração fictícia será exibida como salva.</p><div className="mt-5 flex items-center gap-2 text-xs text-slate-500"><CircleHelp size={15}/> Estrutura inicial em desenvolvimento.</div></div>}
