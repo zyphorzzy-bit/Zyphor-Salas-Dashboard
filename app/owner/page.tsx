@@ -188,7 +188,7 @@ export default function OwnerPage() {
     <div className="mx-auto max-w-7xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs tracking-[.22em] text-cyan-400">ZYPHOR SALAS • OWNER PANEL</p><h1 className="mt-2 text-2xl font-semibold">Central de gerenciamento</h1><p className="mt-1 text-sm text-slate-400">Controle dos modos, registros, solicitações, rotação e chaves da API própria.</p></div>
-        <a href="../" className={button}><ArrowLeft size={15} className="mr-2 inline"/>Dashboard</a>
+        <a href="../" className={button}><ArrowLeft size={15} className="mr-2 inline"/>Dashboard</a>\n        <a href="/owner/loja" className={button}>Loja e Pix</a>
       </header>
 
       {!key ? <section className="max-w-xl rounded-2xl border border-white/10 bg-white/[.03] p-5">
