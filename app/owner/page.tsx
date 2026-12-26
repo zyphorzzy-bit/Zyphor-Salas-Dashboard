@@ -9,7 +9,7 @@ type RoomRequest = { id: string; modeId: string; playerName: string; status: str
 type Rotation = { enabled: boolean; intervalMinutes: number; modeIds: string[]; currentMode?: { name: string } | null; nextMode?: { name: string } | null; nextRotationAt?: string | null };
 type Tab = "overview" | "modes" | "rooms" | "requests" | "rotation" | "keys";
 
-const button = "rounded-xl border border-white/10 px-3 py-2 text-sm transition hover:border-cyan-400/50 hover:text-cyan-200 disabled:opacity-40";
+const button = "rounded-xl border border-white/10 px-3 py-2 text-sm transition hover:border-cyan-400/50 hover:text-violet-200 disabled:opacity-40";
 const field = "w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-400";
 
 export default function OwnerPage() {
@@ -26,6 +26,8 @@ export default function OwnerPage() {
   const [requests, setRequests] = useState<RoomRequest[]>([]);
   const [rotation, setRotation] = useState<Rotation>({ enabled: false, intervalMinutes: 30, modeIds: [] });
   const [accessStatus, setAccessStatus] = useState<any>(null);
+  const [integrationStatus, setIntegrationStatus] = useState<any>(null);
+  const [newIntegrationKey, setNewIntegrationKey] = useState("");
   const [modeId, setModeId] = useState("");
   const [modeName, setModeName] = useState("");
   const [description, setDescription] = useState("");
@@ -60,18 +62,20 @@ export default function OwnerPage() {
     if (!token) return;
     setLoading(true);
     try {
-      const [m, r, q, rot, k] = await Promise.all([
+      const [m, r, q, rot, k, ik] = await Promise.all([
         request("/v1/modes?limit=100", "GET", undefined, token),
         request("/v1/rooms?limit=100", "GET", undefined, token),
         request("/v1/room-requests?limit=100", "GET", undefined, token),
         request("/v1/rotation", "GET", undefined, token),
-        request("/v1/keys/status", "GET", undefined, token)
+        request("/v1/keys/status", "GET", undefined, token),
+        request("/v1/integration-key/status", "GET", undefined, token)
       ]);
       setModes(Array.isArray(m.modes) ? m.modes : []);
       setRooms(Array.isArray(r.rooms) ? r.rooms : []);
       setRequests(Array.isArray(q.roomRequests) ? q.roomRequests : []);
       setRotation(rot.rotation || { enabled: false, intervalMinutes: 30, modeIds: [] });
       setAccessStatus(k.key || null);
+      setIntegrationStatus(ik.integrationKey || null);
       setMessage("Dados sincronizados com a API ZYPhor.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Falha ao carregar dados."); }
     finally { setLoading(false); }
@@ -172,6 +176,16 @@ export default function OwnerPage() {
     catch (error) { setMessage(error instanceof Error ? error.message : "Falha ao avançar."); }
   }
 
+  async function generateIntegrationKey() {
+    if (!confirm("Gerar uma nova API Key de Salas? A chave anterior será invalidada imediatamente.")) return;
+    try {
+      const result = await request("/v1/integration-key/generate", "POST", {});
+      setNewIntegrationKey(result.key);
+      setIntegrationStatus({ active: true, generatedAt: result.generatedAt });
+      setMessage("API Key de Salas gerada. Copie agora: ela não será exibida novamente.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Falha ao gerar API Key."); }
+  }
+
   async function generateAccessKey() {
     try { const result = await request("/v1/keys/generate", "POST", {}); setNewAccessKey(result.key); await refresh(); setMessage("Chave de uso único gerada. Copie agora."); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Falha ao gerar chave."); }
@@ -217,7 +231,7 @@ export default function OwnerPage() {
             <input value={modeName} onChange={e=>setModeName(e.target.value)} placeholder="Nome do modo" className={field}/>
             <input value={description} onChange={e=>setDescription(e.target.value)} placeholder="Descrição" className={field}/>
             <label className="block text-xs text-slate-400">Configurações independentes em JSON</label><textarea rows={9} value={settings} onChange={e=>setSettings(e.target.value)} className={field+" font-mono text-xs"}/>
-            <div className="flex gap-2"><button onClick={()=>void saveMode()} className="rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-slate-950"><Save size={14} className="mr-1 inline"/>Salvar</button>{editingMode&&<button onClick={()=>{setEditingMode("");setModeId("");setModeName("");setDescription("");setSettings("{}");}} className={button}>Cancelar</button>}</div>
+            <div className="flex gap-2"><button onClick={()=>void saveMode()} className="rounded-xl bg-violet-300 px-4 py-2.5 text-sm font-semibold text-slate-950"><Save size={14} className="mr-1 inline"/>Salvar</button>{editingMode&&<button onClick={()=>{setEditingMode("");setModeId("");setModeName("");setDescription("");setSettings("{}");}} className={button}>Cancelar</button>}</div>
           </div></div>
           <div className="rounded-2xl border border-white/10 bg-white/[.03] p-5"><h2 className="font-semibold">Todos os modos ({modes.length})</h2><div className="mt-3 divide-y divide-white/10">{modes.map(mode=><div key={mode.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-medium">{mode.name}</p><p className="mt-1 text-xs text-slate-500">{mode.id} · {mode.description||"Sem descrição"}</p></div><div className="flex gap-2"><button className={button} onClick={()=>{setEditingMode(mode.id);setModeId(mode.id);setModeName(mode.name);setDescription(mode.description||"");setSettings(JSON.stringify(mode.settings||{},null,2));}}>Editar</button><button className={button} onClick={()=>void deleteMode(mode.id)}><Trash2 size={14}/></button></div></div>)}{!modes.length&&<p className="py-8 text-center text-sm text-slate-500">Nenhum modo cadastrado.</p>}</div></div>
         </section>}
@@ -228,7 +242,7 @@ export default function OwnerPage() {
 
         {tab==="rotation" && <section className="rounded-2xl border border-white/10 bg-white/[.03] p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Rotação de modos ZYPhor</h2><p className="mt-1 text-xs text-slate-500">A rotação altera o modo atual registrado pela API.</p></div><button onClick={()=>void advanceRotation()} className={button}><RefreshCw size={14} className="mr-1 inline"/>Avançar agora</button></div><label className="mt-5 block text-xs text-slate-400">Intervalo em minutos</label><input type="number" min="1" max="10080" value={rotation.intervalMinutes} onChange={e=>setRotation({...rotation,intervalMinutes:Number(e.target.value)})} className={field+" mt-2 max-w-xs"}/><label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={rotation.enabled} onChange={e=>setRotation({...rotation,enabled:e.target.checked})}/> Ativar rotação automática</label><h3 className="mt-5 font-medium">Ordem dos modos</h3><div className="mt-2 grid gap-2 sm:grid-cols-2">{modes.map(mode=><label key={mode.id} className="flex items-center gap-2 rounded-xl border border-white/10 p-3 text-sm"><input type="checkbox" checked={rotation.modeIds.includes(mode.id)} onChange={e=>setRotation({...rotation,modeIds:e.target.checked?[...rotation.modeIds,mode.id]:rotation.modeIds.filter(id=>id!==mode.id)})}/>{mode.name}<span className="ml-auto text-xs text-slate-500">{mode.id}</span></label>)}</div><button onClick={()=>void saveRotation()} className="mt-5 rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-slate-950"><Save size={14} className="mr-1 inline"/>Salvar rotação</button><p className="mt-4 text-xs text-slate-500">Atual: {rotation.currentMode?.name||"—"} · Próximo: {rotation.nextMode?.name||"—"} · Próxima troca: {rotation.nextRotationAt?new Date(rotation.nextRotationAt).toLocaleString("pt-BR"):"—"}</p></section>}
 
-        {tab==="keys" && <section className="grid gap-4 lg:grid-cols-2"><article className="rounded-2xl border border-white/10 bg-white/[.03] p-5"><h2 className="font-semibold">Chave de uso único</h2><p className="mt-2 text-sm text-slate-400">Gera uma chave para registrar uma solicitação. Uma nova chave invalida a anterior; após o uso, ela é consumida.</p><p className="mt-3 text-xs text-slate-500">Ativa: {accessStatus?.active?"Sim":"Não"} · Próxima geração: {accessStatus?.nextAllowedAt?new Date(accessStatus.nextAllowedAt).toLocaleString("pt-BR"):"Liberada"}</p><button onClick={()=>void generateAccessKey()} className="mt-4 rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-slate-950"><KeyRound size={14} className="mr-1 inline"/>Gerar chave</button>{newAccessKey&&<div className="mt-4 rounded-xl border border-cyan-400/30 p-3"><code className="break-all text-xs text-cyan-200">{newAccessKey}</code><button onClick={()=>void navigator.clipboard.writeText(newAccessKey)} className="mt-2 block text-xs text-cyan-200 underline">Copiar chave</button></div>}</article><article className="rounded-2xl border border-white/10 bg-white/[.03] p-5"><h2 className="font-semibold">Chave de proprietário</h2><p className="mt-2 text-sm text-slate-400">A chave administrativa da sessão autoriza o Dashboard. Gerar outra substitui a anterior e há cooldown de um minuto.</p><button onClick={()=>void generateOwnerKey()} className={button+" mt-4"}>Gerar nova chave de proprietário</button>{newOwnerKey&&<div className="mt-4 rounded-xl border border-cyan-400/30 p-3"><code className="break-all text-xs text-cyan-200">{newOwnerKey}</code><button onClick={()=>void navigator.clipboard.writeText(newOwnerKey)} className="mt-2 block text-xs text-cyan-200 underline">Copiar chave</button></div>}</article></section>}
+        {tab==="keys" && <section className="grid gap-4 lg:grid-cols-2"><article className="rounded-2xl border border-violet-400/30 bg-violet-500/[.06] p-5 lg:col-span-2"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">API Key de Salas</h2><p className="mt-2 max-w-2xl text-sm text-slate-400">Chave persistente para autenticar os bots e integrações ZYPhor nas rotas administrativas da API. É diferente da chave de proprietário e da chave de uso único.</p><p className="mt-3 text-xs text-slate-500">Status: {integrationStatus?.active?"Ativa":"Ainda não gerada"} · {integrationStatus?.generatedAt?"Criada em "+new Date(integrationStatus.generatedAt).toLocaleString("pt-BR"):""}</p></div><button onClick={()=>void generateIntegrationKey()} className="rounded-xl bg-violet-400 px-4 py-2.5 text-sm font-semibold text-slate-950"><KeyRound size={14} className="mr-1 inline"/>Gerar nova API Key</button></div>{newIntegrationKey&&<div className="mt-4 rounded-xl border border-violet-400/30 bg-black/30 p-4"><p className="mb-2 text-xs text-violet-200">Copie agora — esta chave será exibida somente uma vez.</p><code className="block break-all text-xs text-white">{newIntegrationKey}</code><button onClick={()=>void navigator.clipboard.writeText(newIntegrationKey)} className="mt-3 rounded-lg border border-violet-400/40 px-3 py-2 text-xs text-violet-200">Copiar API Key</button></div>}<p className="mt-3 text-xs text-amber-200/80">A chave concede acesso administrativo à API. Guarde-a somente nas variáveis privadas dos serviços; nunca no navegador ou no GitHub.</p></article><article className="rounded-2xl border border-white/10 bg-white/[.03] p-5"><h2 className="font-semibold">Chave de uso único</h2><p className="mt-2 text-sm text-slate-400">Gera uma chave para registrar uma solicitação. Uma nova chave invalida a anterior; após o uso, ela é consumida.</p><p className="mt-3 text-xs text-slate-500">Ativa: {accessStatus?.active?"Sim":"Não"} · Próxima geração: {accessStatus?.nextAllowedAt?new Date(accessStatus.nextAllowedAt).toLocaleString("pt-BR"):"Liberada"}</p><button onClick={()=>void generateAccessKey()} className="mt-4 rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-slate-950"><KeyRound size={14} className="mr-1 inline"/>Gerar chave</button>{newAccessKey&&<div className="mt-4 rounded-xl border border-violet-400/30 p-3"><code className="break-all text-xs text-cyan-200">{newAccessKey}</code><button onClick={()=>void navigator.clipboard.writeText(newAccessKey)} className="mt-2 block text-xs text-cyan-200 underline">Copiar chave</button></div>}</article><article className="rounded-2xl border border-white/10 bg-white/[.03] p-5"><h2 className="font-semibold">Chave de proprietário</h2><p className="mt-2 text-sm text-slate-400">A chave administrativa da sessão autoriza o Dashboard. Gerar outra substitui a anterior e há cooldown de um minuto.</p><button onClick={()=>void generateOwnerKey()} className={button+" mt-4"}>Gerar nova chave de proprietário</button>{newOwnerKey&&<div className="mt-4 rounded-xl border border-cyan-400/30 p-3"><code className="break-all text-xs text-cyan-200">{newOwnerKey}</code><button onClick={()=>void navigator.clipboard.writeText(newOwnerKey)} className="mt-2 block text-xs text-cyan-200 underline">Copiar chave</button></div>}</article></section>}
       </>}
 
       {message&&<div className="rounded-xl border border-white/10 bg-white/[.03] p-3 text-sm text-cyan-100">{message}</div>}
