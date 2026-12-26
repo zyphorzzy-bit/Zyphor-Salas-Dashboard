@@ -8,8 +8,8 @@
   --panel: #12171c;
   --panel-raised: #171e24;
   --line: #29343c;
-  --accent: #72cbd2;
-  --accent-strong: #8bdde2;
+  --accent: #a78bfa;
+  --accent-strong: #c4b5fd;
   --text: #edf2f3;
   --muted: #94a2aa;
 }
@@ -20,8 +20,8 @@ html { background: var(--page); }
 body {
   margin: 0;
   background:
-    radial-gradient(ellipse at 82% -12%, rgba(78, 153, 161, .13), transparent 38rem),
-    radial-gradient(ellipse at 0% 45%, rgba(67, 102, 112, .07), transparent 34rem),
+    radial-gradient(ellipse at 82% -12%, rgba(124, 58, 237, .15), transparent 38rem),
+    radial-gradient(ellipse at 0% 45%, rgba(107, 114, 128, .08), transparent 34rem),
     var(--page);
   color: var(--text);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -34,10 +34,10 @@ button { transition: background-color .18s ease, border-color .18s ease, color .
 button:active { transform: translateY(1px); }
 input, textarea, select { color-scheme: dark; }
 input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
-  outline: 2px solid rgba(114, 203, 210, .72);
+  outline: 2px solid rgba(167, 139, 250, .78);
   outline-offset: 2px;
 }
-::selection { background: rgba(114, 203, 210, .25); color: white; }
+::selection { background: rgba(167, 139, 250, .25); color: white; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
 .scrollbar-none { scrollbar-width: none; }
 
