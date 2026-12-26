@@ -8,10 +8,10 @@ const config: Config = {
         ink: "#0b0e11",
         panel: "#141a1f",
         line: "#29343c",
-        cyan: "#72cbd2"
+        violet: "#a78bfa"
       },
       boxShadow: {
-        glow: "0 0 28px rgba(114, 203, 210, 0.08)"
+        glow: "0 0 28px rgba(167, 139, 250, 0.12)"
       }
     }
   },
