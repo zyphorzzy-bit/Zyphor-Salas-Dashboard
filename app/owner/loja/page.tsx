@@ -14,7 +14,7 @@ export default function StoreOwnerPage(){
  useEffect(()=>{setApiUrl(localStorage.getItem("zyphor_api_url")||"");setKey(sessionStorage.getItem("zyphor_owner_key")||"");},[]);
  const request=useCallback(async(path:string,method="GET",body?:unknown)=>{
   if(!apiUrl||!key)throw new Error("Configure a API e entre no Owner Panel primeiro.");
-  const response=await fetch(apiUrl.replace(/\\/+$/,"")+path,{method,headers:{Authorization:"Bearer "+key,...(body===undefined?{}:{"Content-Type":"application/json"})},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
+  const response=await fetch(apiUrl.replace(/\/+$/,"")+path,{method,headers:{Authorization:"Bearer "+key,...(body===undefined?{}:{"Content-Type":"application/json"})},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||"Falha na API.");return data;
  },[apiUrl,key]);
  const refresh=useCallback(async()=>{
